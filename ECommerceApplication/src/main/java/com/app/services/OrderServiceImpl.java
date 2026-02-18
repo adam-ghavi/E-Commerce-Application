@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.app.config.AppConstants;
 import com.app.entites.Cart;
 import com.app.entites.CartItem;
 import com.app.entites.Order;
@@ -21,6 +22,7 @@ import com.app.entites.Payment;
 import com.app.entites.Product;
 import com.app.exceptions.APIException;
 import com.app.exceptions.ResourceNotFoundException;
+import com.app.payloads.BankTransferDTO;
 import com.app.payloads.OrderDTO;
 import com.app.payloads.OrderItemDTO;
 import com.app.payloads.OrderResponse;
@@ -124,10 +126,38 @@ public class OrderServiceImpl implements OrderService {
 		});
 
 		OrderDTO orderDTO = modelMapper.map(savedOrder, OrderDTO.class);
-		
+
 		orderItems.forEach(item -> orderDTO.getOrderItems().add(modelMapper.map(item, OrderItemDTO.class)));
 
 		return orderDTO;
+	}
+
+	@Override
+	public BankTransferDTO payOrderWithTransfer(String email, Long orderId) {
+		Order order = orderRepo.findOrderByEmailAndOrderId(email, orderId);
+
+		if (order == null) {
+			throw new ResourceNotFoundException("Order", "orderId", orderId);
+		}
+		;
+
+		Payment payment = order.getPayment();
+		if (payment == null) {
+			throw new APIException("Payment is not set");
+		}
+
+		String paymentMethod = payment.getPaymentMethod();
+		if (paymentMethod != AppConstants.BANK_TRANSFER) {
+			throw new APIException("Payment method doesn't match");
+		}
+		OrderDTO orderDTO = modelMapper.map(order, OrderDTO.class);
+
+		order.getOrderItems().forEach(item -> orderDTO.getOrderItems().add(modelMapper.map(item, OrderItemDTO.class)));
+
+		BankTransferDTO bankTransferDTO = new BankTransferDTO(
+				orderDTO, AppConstants.BANK_ACCOUNTS);
+
+		return bankTransferDTO;
 	}
 
 	@Override
@@ -170,20 +200,20 @@ public class OrderServiceImpl implements OrderService {
 
 		List<OrderDTO> orderDTOs = orders.stream().map(order -> modelMapper.map(order, OrderDTO.class))
 				.collect(Collectors.toList());
-		
+
 		if (orderDTOs.size() == 0) {
 			throw new APIException("No orders placed yet by the users");
 		}
 
 		OrderResponse orderResponse = new OrderResponse();
-		
+
 		orderResponse.setContent(orderDTOs);
 		orderResponse.setPageNumber(pageOrders.getNumber());
 		orderResponse.setPageSize(pageOrders.getSize());
 		orderResponse.setTotalElements(pageOrders.getTotalElements());
 		orderResponse.setTotalPages(pageOrders.getTotalPages());
 		orderResponse.setLastPage(pageOrders.isLast());
-		
+
 		return orderResponse;
 	}
 
