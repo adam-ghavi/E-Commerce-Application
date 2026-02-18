@@ -250,4 +250,29 @@ public class ProductServiceImpl implements ProductService {
 		return "Product with productId: " + productId + " deleted successfully !!!";
 	}
 
+	@Override
+	public ProductDTO applyDiscount(Long productId, double discountPercentage) {
+
+		if (discountPercentage < 0 || discountPercentage > 100) {
+			throw new APIException("Discount percentage must be between 0 and 100");
+		}
+
+		Product product = productRepo.findById(productId)
+				.orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
+
+		product.setDiscount(discountPercentage);
+
+		double specialPrice = product.getPrice() - ((discountPercentage * 0.01) * product.getPrice());
+		product.setSpecialPrice(specialPrice);
+
+		Product savedProduct = productRepo.save(product);
+
+		// adjust price for carts
+		List<Cart> carts = cartRepo.findCartsByProductId(productId);
+
+		carts.forEach(cart -> cartService.updateProductInCarts(cart.getCartId(), productId));
+
+		return modelMapper.map(savedProduct, ProductDTO.class);
+	}
+
 }

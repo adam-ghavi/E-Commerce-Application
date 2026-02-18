@@ -86,6 +86,16 @@ public class ProductController {
 
 		return new ResponseEntity<ProductDTO>(updatedProduct, HttpStatus.OK);
 	}
+
+	// Apply / update seller discount on a product
+	@PutMapping("/admin/products/{productId}/discount/{discountPercentage}")
+	public ResponseEntity<ProductDTO> applyDiscount(@PathVariable Long productId,
+			@PathVariable double discountPercentage) {
+
+		ProductDTO updatedProduct = productService.applyDiscount(productId, discountPercentage);
+
+		return new ResponseEntity<ProductDTO>(updatedProduct, HttpStatus.OK);
+	}
 	
 	@PutMapping("/admin/products/{productId}/image")
 	public ResponseEntity<ProductDTO> updateProductImage(@PathVariable Long productId, @RequestParam("image") MultipartFile image) throws IOException {

@@ -26,4 +26,6 @@ public interface ProductService {
 
 	String deleteProduct(Long productId);
 
+	ProductDTO applyDiscount(Long productId, double discountPercentage);
+
 }

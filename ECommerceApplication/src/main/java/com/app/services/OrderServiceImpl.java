@@ -17,6 +17,7 @@ import com.app.entites.Cart;
 import com.app.entites.CartItem;
 import com.app.entites.Order;
 import com.app.entites.OrderItem;
+import com.app.entites.CreditCardPayment;
 import com.app.entites.Payment;
 import com.app.entites.Product;
 import com.app.exceptions.APIException;
@@ -81,7 +82,17 @@ public class OrderServiceImpl implements OrderService {
 		order.setTotalAmount(cart.getTotalPrice());
 		order.setOrderStatus("Order Accepted !");
 
-		Payment payment = new Payment();
+		Payment payment;
+		switch (paymentMethod) {
+			case "credit-card":
+				payment = new CreditCardPayment();
+				break;
+
+			default:
+				payment = new Payment();
+				break;
+		}
+
 		payment.setOrder(order);
 		payment.setPaymentMethod(paymentMethod);
 
@@ -124,7 +135,7 @@ public class OrderServiceImpl implements OrderService {
 		});
 
 		OrderDTO orderDTO = modelMapper.map(savedOrder, OrderDTO.class);
-		
+
 		orderItems.forEach(item -> orderDTO.getOrderItems().add(modelMapper.map(item, OrderItemDTO.class)));
 
 		return orderDTO;
