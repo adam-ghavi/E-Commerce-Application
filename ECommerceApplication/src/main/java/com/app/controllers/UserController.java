@@ -73,7 +73,7 @@ public class UserController {
 		}
 	}
 
-	@PutMapping("/public/users/{userId}/add-balance")
+	@PutMapping("/public/users/{userId}/subtract-balance")
 	public ResponseEntity<UserDTO> subtractUserBalance(@PathVariable Long userId, @RequestBody BigDecimal amount) {
 		try {
 			UserDTO updatedUser = userService.subtractBalance(userId, amount);
