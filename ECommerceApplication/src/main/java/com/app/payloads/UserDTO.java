@@ -1,5 +1,6 @@
 package com.app.payloads;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -13,13 +14,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserDTO {
-	
+
 	private Long userId;
 	private String firstName;
 	private String lastName;
 	private String mobileNumber;
 	private String email;
 	private String password;
+	private BigDecimal accountBalance;
 	private Set<Role> roles = new HashSet<>();
 	private AddressDTO address;
 	private CartDTO cart;

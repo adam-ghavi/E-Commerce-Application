@@ -1,5 +1,6 @@
 package com.app.services;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -104,9 +105,9 @@ public class UserServiceImpl implements UserService {
 				: Sort.by(sortBy).descending();
 
 		Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
-		
+
 		Page<User> pageUsers = userRepo.findAll(pageDetails);
-		
+
 		List<User> users = pageUsers.getContent();
 
 		if (users.size() == 0) {
@@ -134,14 +135,14 @@ public class UserServiceImpl implements UserService {
 		}).collect(Collectors.toList());
 
 		UserResponse userResponse = new UserResponse();
-		
+
 		userResponse.setContent(userDTOs);
 		userResponse.setPageNumber(pageUsers.getNumber());
 		userResponse.setPageSize(pageUsers.getSize());
 		userResponse.setTotalElements(pageUsers.getTotalElements());
 		userResponse.setTotalPages(pageUsers.getTotalPages());
 		userResponse.setLastPage(pageUsers.isLast());
-		
+
 		return userResponse;
 	}
 
@@ -176,6 +177,7 @@ public class UserServiceImpl implements UserService {
 		user.setFirstName(userDTO.getFirstName());
 		user.setLastName(userDTO.getLastName());
 		user.setMobileNumber(userDTO.getMobileNumber());
+		user.setAccountBalance(userDTO.getAccountBalance());
 		user.setEmail(userDTO.getEmail());
 		user.setPassword(encodedPass);
 
@@ -235,4 +237,43 @@ public class UserServiceImpl implements UserService {
 		return "User with userId " + userId + " deleted successfully!!!";
 	}
 
+	@Override
+	public UserDTO addBalance(Long userId, BigDecimal balance) {
+		User user = userRepo.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User", "userId", userId));
+
+		BigDecimal newBalance = user.getAccountBalance().add(balance);
+		if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+			throw new APIException("Balance can't be negative!!!");
+		}
+		user.setAccountBalance(newBalance);
+
+		User registeredUser = userRepo.save(user);
+
+		UserDTO userDTO = modelMapper.map(registeredUser, UserDTO.class);
+
+		userDTO.setAddress(modelMapper.map(user.getAddresses().stream().findFirst().get(), AddressDTO.class));
+
+		return userDTO;
+	}
+
+	@Override
+	public UserDTO subtractBalance(Long userId, BigDecimal balance) {
+		User user = userRepo.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User", "userId", userId));
+
+		BigDecimal newBalance = user.getAccountBalance().subtract(balance);
+		if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+			throw new APIException("Balance can't be negative!!!");
+		}
+		user.setAccountBalance(newBalance);
+
+		User registeredUser = userRepo.save(user);
+
+		UserDTO userDTO = modelMapper.map(registeredUser, UserDTO.class);
+
+		userDTO.setAddress(modelMapper.map(user.getAddresses().stream().findFirst().get(), AddressDTO.class));
+
+		return userDTO;
+	}
 }
