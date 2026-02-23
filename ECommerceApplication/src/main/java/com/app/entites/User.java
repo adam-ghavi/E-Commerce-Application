@@ -1,5 +1,6 @@
 package com.app.entites;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -52,6 +53,9 @@ public class User {
 	private String email;
 
 	private String password;
+
+	@Column(nullable = false, precision = 19, scale = 2)
+	private BigDecimal accountBalance = BigDecimal.ZERO;
 
 	@ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
 	@JoinTable(name = "user_role", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
