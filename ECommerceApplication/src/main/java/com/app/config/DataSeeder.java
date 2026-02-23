@@ -55,8 +55,8 @@ public class DataSeeder {
         return args -> {
             if (categoryRepo.count() == 0) {
                 // Roles
-                Role roleAdmin = new Role(1L, "ROLE_ADMIN");
-                Role roleUser = new Role(2L, "ROLE_USER");
+                Role roleAdmin = new Role(101L, "ROLE_ADMIN");
+                Role roleUser = new Role(102L, "ROLE_USER");
                 roleRepo.save(roleAdmin);
                 roleRepo.save(roleUser);
 
